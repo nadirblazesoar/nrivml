@@ -1,0 +1,35 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "accel"
+version = "0.13.1"
+edition = "2021"
+license = "Apache-2.0"
+description = "PowerBridge native bar-loop and fill-engine kernel extra (PyO3)"
+repository = "https://github.com/hudsonwa/PowerBridge"
+publish = false
+
+[lib]
+name = "_accel"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.25", features = ["extension-module"] }
+serde = "1"
+serde_json = { version = "1", features = ["unbounded_depth"] }
+sha2 = "0.10"
+
+# Release-profile tuning for the SHIPPED extension.
+#
+# This is a dedicated profile, NOT `[profile.release]`, on purpose. Setting
+# `lto = "fat"` on the default release profile breaks `cargo test --release`
+# on macOS: the standalone test binary is linked without libpython and fat LTO
+# turns the previously-tolerant undefined Python symbols into a hard dyld
+# failure (`symbol not found in flat namespace '_PyExc_AttributeError'`).
+# Inheriting keeps `cargo test` and `cargo test --release` working untouched.
+#
+# `target-cpu=native` is deliberately NOT set: it would make every build
+# host-specific (CI, wheels, the build machines). It is measured separately.
+[profile.release-lto]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
